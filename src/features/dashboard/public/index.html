@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DashUSS | Impresoras y WhatsApp</title>
+    <meta name="description"
+        content="Dashboard de monitoreo en tiempo real para el estado de impresoras, niveles de tóner y bandejas de papel.">
+    <link rel="icon" type="image/x-icon" href="ico.ico?v=2">
+    <link rel="stylesheet" href="styles.css?v=16">
+    <script src="api.js?v=1" defer></script>
+    <script src="telemetry.js?v=1" defer></script>
+    <script src="app.js?v=11" defer></script>
+    <script src="desktop.js?v=4" defer></script>
+</head>
+
+<body>
+
+    <!-- Header Principal -->
+    <header>
+        <div class="header-left">
+            <div class="header-icon" aria-hidden="true">
+                <img src="logo.png?v=1" alt="" width="34" height="34">
+            </div>
+            <h1>DashUSS</h1>
+        </div>
+        <div class="header-right" hidden>
+            <div class="update-time" id="last-update">
+                <span>Sincronizando...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Principal de la Aplicación (Dos Columnas) -->
+    <div class="app-layout">
+        <!-- Sidebar Izquierda: Personal de Turno -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <h4>Personal de Turno</h4>
+                <span class="active-count" id="active-operators-count">0</span>
+            </div>
+            <div class="operators-toggle-list" id="operators-sidebar-list">
+                <!-- Carga dinámica -->
+            </div>
+        </aside>
+
+        <!-- Contenedor Derecho: Contenido Principal -->
+        <div class="app-content">
+            <!-- Navegación de Pestañas -->
+            <nav class="tabs-nav">
+                <button class="tab-btn active" data-tab="tab-monitoreo" aria-label="Ver Monitoreo">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"></rect>
+                        <rect x="14" y="3" width="7" height="5"></rect>
+                        <rect x="14" y="12" width="7" height="9"></rect>
+                        <rect x="3" y="16" width="7" height="5"></rect>
+                    </svg>
+                    <span>Monitoreo</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-impresoras" aria-label="Configurar Impresoras">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    <span>Impresoras</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-operarios" aria-label="Configurar Operarios">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Operarios</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-tv" aria-label="Configurar TV">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    <span>Configurar TV</span>
+                </button>
+                <button id="desktop-tab" class="tab-btn" data-tab="tab-whatsapp" hidden>
+                    <span>WhatsApp y servicios</span>
+                    <span id="desktop-connection-dot" class="connection-dot" aria-hidden="true"></span>
+                </button>
+            </nav>
+
+            <div id="tab-whatsapp" class="tab-content">
+                <div class="desktop-intro">
+                    <div>
+                        <h2>Conecta WhatsApp</h2>
+                        <p>Vincula el número que enviará las alertas de las impresoras.</p>
+                    </div>
+                    <button id="desktop-open-tv" class="btn">Abrir vista TV</button>
+                </div>
+                <div class="desktop-grid">
+                    <section class="desktop-card pairing-card" aria-labelledby="whatsapp-status">
+                        <span id="whatsapp-badge" class="desktop-badge">Iniciando</span>
+                        <h3 id="whatsapp-status" aria-live="polite">Preparando la conexión…</h3>
+                        <p id="whatsapp-detail">El código QR aparecerá aquí automáticamente.</p>
+                        <div class="qr-frame">
+                            <img id="whatsapp-qr" width="320" height="320" alt="Código QR para vincular WhatsApp" hidden>
+                            <div id="whatsapp-placeholder"><span class="qr-placeholder-icon">WA</span>
+                                <p id="qr-placeholder-text">Esperando conexión</p></div>
+                        </div>
+                        <p id="qr-validity" class="desktop-muted" hidden>El QR se renueva automáticamente. No necesitas abrir la consola.</p>
+                        <p id="whatsapp-error" class="desktop-error" role="alert" hidden></p>
+                        <div class="desktop-actions">
+                            <button id="desktop-start-bot" class="btn btn-primary">Iniciar WhatsApp</button>
+                            <button id="desktop-stop-bot" class="btn">Detener</button>
+                            <button id="desktop-relink" class="btn">Volver a vincular</button>
+                        </div>
+                    </section>
+                    <div class="desktop-side">
+                        <section class="desktop-card">
+                            <h3>Cómo vincular tu número</h3>
+                            <ol class="pairing-steps">
+                                <li>Abre WhatsApp en el teléfono.</li>
+                                <li>Entra en <strong>Dispositivos vinculados</strong>.</li>
+                                <li>Selecciona <strong>Vincular un dispositivo</strong> y escanea el QR.</li>
+                            </ol>
+                            <p class="desktop-muted">La sesión se conserva en este equipo. Al volver a abrir DashUSS, se conectará automáticamente.</p>
+                        </section>
+                        <section class="desktop-card">
+                            <h3>Monitor de impresoras</h3>
+                            <p id="desktop-monitor-status" aria-live="polite">Preparando el monitor…</p>
+                            <p id="desktop-python-hint" class="desktop-error" hidden>No se encontró Python. Instala Python y vuelve a abrir la app para consultar las impresoras.</p>
+                            <div class="desktop-actions">
+                                <button id="desktop-start-monitor" class="btn btn-primary">Iniciar monitor</button>
+                                <button id="desktop-stop-monitor" class="btn">Detener monitor</button>
+                            </div>
+                        </section>
+                        <details class="desktop-card desktop-log"><summary>Actividad de esta sesión</summary><ul id="desktop-activity" class="activity-list" aria-live="polite"></ul></details>
+                        <details class="desktop-card desktop-log"><summary>Historial de alertas</summary><ul id="desktop-alert-history" class="activity-list"></ul></details>
+                        <p class="desktop-muted">Al cerrar la aplicación se detienen los servicios. Las alertas se envían a los operarios que marques de turno.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña 1: Monitoreo (Activa por defecto) -->
+            <div id="tab-monitoreo" class="tab-content active-content">
+                <!-- Barra de Controles/Acciones -->
+                <div class="control-bar">
+                    <div class="control-actions">
+                        <!-- Botón Alternar KPIs -->
+                        <button id="toggle-stats-btn" class="btn" title="Mostrar/Ocultar estadísticas de resumen"
+                            aria-label="Alternar Panel de Estadísticas">
+                            <svg class="icon-stats" viewBox="0 0 24 24">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg>
+                            <span id="stats-btn-text">Ocultar Resumen</span>
+                        </button>
+
+                        <!-- Botón Alternar Vista (Tarjetas/Lista) -->
+                        <button id="toggle-view-btn" class="btn" title="Cambiar distribución de pantalla"
+                            aria-label="Cambiar Vista">
+                            <svg id="view-icon" viewBox="0 0 24 24">
+                                <!-- Icono dinámico en JS -->
+                            </svg>
+                            <span id="view-btn-text">Vista: Lista</span>
+                        </button>
+                    </div>
+
+                    <!-- Botón Refresco Manual -->
+                    <button id="refresh-btn" class="btn btn-primary" title="Refrescar estado actual"
+                        aria-label="Actualizar datos">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                        </svg>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+
+                <!-- Panel de Estadísticas (KPIs) -->
+                <div id="stats-panel" class="stats-panel">
+                    <div class="stats-grid">
+                        <div class="stat-card online">
+                            <div class="stat-card-title">Online</div>
+                            <div class="stat-card-value" id="stat-online">-</div>
+                        </div>
+                        <div class="stat-card offline">
+                            <div class="stat-card-title">Offline</div>
+                            <div class="stat-card-value" id="stat-offline">-</div>
+                        </div>
+                        <div class="stat-card attention">
+                            <div class="stat-card-title">Atención</div>
+                            <div class="stat-card-value" id="stat-attention">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenedor Principal de Impresoras -->
+                <main class="monitoreo-main">
+                    <div id="printers-container" class="view-grid">
+                        <!-- Renderizado dinámico desde JS -->
+                    </div>
+                </main>
+            </div>
+
+            <!-- Pestaña 2: Gestionar Impresoras -->
+            <div id="tab-impresoras" class="tab-content">
+
+                <div class="config-container">
+                    <div class="config-header">
+                        <h2>Impresoras</h2>
+                <form id="paper-threshold-form" class="threshold-form">
+                    <label for="paper-threshold">Avisar con menos de</label>
+                    <div class="threshold-controls">
+                        <div class="threshold-input">
+                            <input id="paper-threshold" type="number" min="0" max="100" required value="20" aria-label="Umbral de papel en porcentaje">
+                            <span aria-hidden="true">%</span>
+                        </div>
+                        <button class="btn" type="submit">Guardar</button>
+                    </div>
+                </form>
+                        <button id="add-printer-btn" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Agregar Impresora</span>
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="config-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Dirección IP</th>
+                                    <th>Aliases de Búsqueda</th>
+                                    <th>Monitoreo</th>
+                                    <th style="text-align:right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="printers-config-list">
+                                <!-- Carga dinámica -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña 3: Gestionar Operarios -->
+            <div id="tab-operarios" class="tab-content">
+                <div class="config-container">
+                    <div class="config-header">
+                        <h2>Operarios autorizados y Turno</h2>
+                        <button id="add-operator-btn" class="btn btn-primary">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Agregar Operario</span>
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="config-table">
+                            <thead>
+                                <tr>
+                                    <th>Operario</th>
+                                    <th>Número de WhatsApp</th>
+                                    <th>De Turno</th>
+                                    <th style="text-align:right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="operators-config-list">
+                                <!-- Carga dinámica -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña 4: Configurar TV -->
+            <div id="tab-tv" class="tab-content">
+                <div class="config-container">
+                    <div class="config-header">
+                        <h2>Personalización de Pantalla de TV</h2>
+                    </div>
+                    
+                    <form id="tv-config-form" style="max-width: 600px; background: hsl(var(--surface)); border: 1px solid hsl(var(--border)); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md); margin-top: 10px;">
+                        
+                        <div class="form-group">
+                            <label for="tv-theme">Tema de Color</label>
+                            <select id="tv-theme" style="background: hsl(var(--surface-hover)); border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); padding: 10px 14px; color: #ffffff; font-family: var(--font-sans); font-size: 0.88rem; transition: all 0.2s;">
+                                <option value="default">Oscuro Premium (Defecto)</option>
+                                <option value="amoled">Negro Puro (AMOLED)</option>
+                                <option value="light">Claro Elegante</option>
+                            </select>
+                            <small class="form-help">Selecciona el tema de color para la pantalla de la TV.</small>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top:20px;">
+                            <label for="tv-columns">Columnas de Impresoras</label>
+                            <select id="tv-columns" style="background: hsl(var(--surface-hover)); border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); padding: 10px 14px; color: #ffffff; font-family: var(--font-sans); font-size: 0.88rem; transition: all 0.2s;">
+                                <option value="2">2 Columnas (Tarjetas muy grandes)</option>
+                                <option value="3">3 Columnas (Recomendado)</option>
+                                <option value="4">4 Columnas (Tarjetas más compactas)</option>
+                            </select>
+                            <small class="form-help">Distribución de las tarjetas en la cuadrícula de la TV.</small>
+                        </div>
+
+                        <div class="form-group" style="margin-top:20px;">
+                            <label for="tv-zoom">Tamaño de Tarjetas / Zoom</label>
+                            <select id="tv-zoom" style="background: hsl(var(--surface-hover)); border: 1px solid hsl(var(--border)); border-radius: var(--radius-md); padding: 10px 14px; color: #ffffff; font-family: var(--font-sans); font-size: 0.88rem; transition: all 0.2s;">
+                                <option value="normal">Normal (Estándar)</option>
+                                <option value="large">Grande (Para ver desde más lejos)</option>
+                            </select>
+                            <small class="form-help">Ajusta el tamaño del texto y las tarjetas en la TV.</small>
+                        </div>
+                        
+                        <div class="form-switches" style="margin: 24px 0 0;">
+                            <div class="switch-group">
+                                <label class="switch">
+                                    <input type="checkbox" id="tv-show-stats" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span class="switch-label">Mostrar Panel de Resumen (KPIs)</span>
+                            </div>
+                            <small class="form-help" style="margin-top: 4px; display: block;">Muestra u oculta los contadores superiores (Online/Offline/Atención) en la TV.</small>
+                        </div>
+                        
+                        <div style="margin-top: 28px; border-top: 1px dashed hsl(var(--border)); padding-top: 20px; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary">Aplicar Cambios a TV</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Impresoras -->
+            <div id="printer-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="printer-modal-title">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="printer-modal-title">Agregar Impresora</h3>
+                        <button type="button" class="close-btn" id="close-printer-modal" role="button"
+                            aria-label="Cerrar">&times;</button>
+                    </div>
+                    <form id="printer-form">
+                        <p id="printer-form-error" class="desktop-error" role="alert" hidden></p>
+                        <input type="hidden" id="printer-original-ip">
+
+                        <div class="form-group">
+                            <label for="printer-ip">Dirección IP</label>
+                            <input type="text" id="printer-ip" required placeholder="Ej: 192.0.2.10">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="printer-name">Nombre Comercial / Ubicación</label>
+                            <input type="text" id="printer-name" required placeholder="Ej: Impresora 1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="printer-aliases">Aliases (separados por comas)</label>
+                            <input type="text" id="printer-aliases" placeholder="Ej: d/e, pasillo, izquierda">
+                            <small class="form-help">Palabras clave para consultar el estado vía WhatsApp (ej: !papel
+                                d/e)</small>
+                        </div>
+
+                        <div class="form-switches">
+                            <div class="switch-group">
+                                <label class="switch">
+                                    <input type="checkbox" id="printer-monitor-paper" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span class="switch-label">Monitorear Niveles de Papel</span>
+                            </div>
+
+                            <div class="switch-group">
+                                <label class="switch">
+                                    <input type="checkbox" id="printer-monitor-toner" checked>
+                                    <span class="slider"></span>
+                                </label>
+                                <span class="switch-label">Monitorear Niveles de Tóner</span>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn" id="cancel-printer-btn">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Operarios -->
+            <div id="operator-modal" class="modal" role="dialog" aria-modal="true"
+                aria-labelledby="operator-modal-title">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="operator-modal-title">Agregar Operario</h3>
+                        <button type="button" class="close-btn" id="close-operator-modal" role="button"
+                            aria-label="Cerrar">&times;</button>
+                    </div>
+                    <form id="operator-form">
+                        <p id="operator-form-error" class="desktop-error" role="alert" hidden></p>
+                        <input type="hidden" id="operator-original-name">
+                        <input type="hidden" id="operator-index">
+
+                        <div class="form-group">
+                            <label for="operator-name">Nombre</label>
+                            <input type="text" id="operator-name" required placeholder="Ej: Benja">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="operator-number">Número de WhatsApp (con código de país, sin +)</label>
+                            <input type="text" id="operator-number" required placeholder="Ej: 56000000003">
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn" id="cancel-operator-btn">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- SVG Icon Templates para reusar en JS -->
+    <div style="display:none;">
+        <!-- Copiar IP -->
+        <svg id="svg-copy" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <!-- Copiado Exitoso -->
+        <svg id="svg-check" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <!-- Tóner -->
+        <svg id="svg-droplet" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+        </svg>
+        <!-- Papel/Bandeja -->
+        <svg id="svg-paper" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <!-- Alerta/Offline -->
+        <svg id="svg-alert" viewBox="0 0 24 24">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+    </div>
+</body>
+
+</html>

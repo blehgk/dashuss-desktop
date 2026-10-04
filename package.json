@@ -1,0 +1,101 @@
+{
+  "name": "dashuss",
+  "version": "1.1.1",
+  "description": "Monitor de impresoras y alertas de WhatsApp",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "src/desktop/main.js",
+  "scripts": {
+    "start": "node scripts/ensure-electron.mjs && electron .",
+    "test": "node --test",
+    "start:cli": "node launcher.js",
+    "desktop:dev": "node scripts/ensure-electron.mjs && electron .",
+    "dist:win": "npm run prepare:python && electron-builder --win nsis --x64",
+    "pack:win": "npm run prepare:python && electron-builder --win --dir --x64",
+    "prepare:python": "node scripts/prepare-python.mjs",
+    "dist:portable": "npm run prepare:python && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "baileys": "7.0.0-rc14",
+    "chalk": "^5.6.2",
+    "pino": "^9.14.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3"
+  },
+  "productName": "DashUSS",
+  "build": {
+    "appId": "cl.dashuss.desktop",
+    "productName": "DashUSS",
+    "asar": false,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "!src/core/storage/users.json",
+      "!src/core/storage/printers_state.json",
+      "!src/**/__pycache__/**",
+      "package.json",
+      "ico.ico",
+      "!src/desktop/smoke.js",
+      "!src/core/storage/alert_*.json",
+      "!src/core/storage/bot_status.json",
+      "!src/core/storage/monitor_refresh.json",
+      "!src/core/storage/relay_contacts.json",
+      "!src/core/**/*.bak",
+      "!src/core/**/*.tmp",
+      "!src/core/**/*.recover"
+    ],
+    "extraResources": [
+      {
+        "from": "work/python",
+        "to": "python",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "ico.ico",
+      "signAndEditExecutable": true,
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "DashUSS-${version}-Windows.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DashUSS",
+      "uninstallDisplayName": "DashUSS",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "displayLanguageSelector": false,
+      "artifactName": "DashUSS-${version}-Instalador-Windows.exe"
+    }
+  }
+}
