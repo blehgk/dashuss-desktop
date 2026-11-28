@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createDashboardServer } from '../features/dashboard/server.js';
 import { DesktopRuntime } from './runtime.js';
 import { prepareData, findPython } from './data.js';
+import { nextStartDelay } from '../core/bot-schedule.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 app.setName('DashUSS');
@@ -130,6 +131,15 @@ async function launch() {
     });
     runtime.start('bot');
     runtime.start('monitor');
+    scheduleBotStart();
+}
+
+// El turno corta a las 22:00: con la app abierta, el bot vuelve a las 07:30.
+function scheduleBotStart() {
+    setTimeout(() => {
+        if (!runtime.children.has('bot') && !quitting) runtime.start('bot');
+        scheduleBotStart();
+    }, nextStartDelay());
 }
 
 app.on('before-quit', event => {
