@@ -11,7 +11,7 @@
     "test": "node --test",
     "start:cli": "node launcher.js",
     "desktop:dev": "node scripts/ensure-electron.mjs && electron .",
-    "dist:win": "npm run prepare:python && electron-builder --win nsis --x64",
+    "dist:win": "npm run prepare:python && electron-builder --win nsis --x64 --publish never",
     "pack:win": "npm run prepare:python && electron-builder --win --dir --x64",
     "prepare:python": "node scripts/prepare-python.mjs",
     "dist:portable": "npm run prepare:python && electron-builder --win portable --x64"
