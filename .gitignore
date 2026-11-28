@@ -7,42 +7,35 @@ node_modules/
 # Binario portable de Node
 .node/
 
-# Credenciales y sesión de WhatsApp Web (¡Crítico por seguridad!)
-.wwebjs_auth/
-.wwebjs_cache/
-
-# Estado dinámico de impresoras
-src/core/storage/printers_state.json
-
-# Usuarios y teléfonos de turno (Contiene datos de contacto reales, usar plantilla para Git)
-src/core/storage/users.json
-
-# Accesos directos generados localmente (contienen rutas absolutas de cada PC)
-*.lnk
-
-# Archivos generados localmente
-start.bat
 # Credenciales y claves de Baileys
 .baileys_auth/
 .baileys_auth.backup*/
 
-__pycache__/
-*.pyc
-
-# Empaquetado y pruebas de escritorio
-dist/
-work/
+# Usuarios y teléfonos de turno (usan la plantilla en Git)
+src/core/storage/users.json
 
 # Estado operativo y entregas (incluyen contactos)
+src/core/storage/printers_state.json
 src/core/storage/alert_*.json
 src/core/storage/bot_status.json
 src/core/storage/monitor_refresh.json
 src/core/storage/relay_contacts.json
 
-# Copias autom�ticas de configuraci�n/estado
+# Copias automáticas de configuración/estado
 src/core/**/*.bak
 src/core/**/*.recover
 src/core/**/*.tmp
+
+# Accesos directos y arranques generados en cada PC
+*.lnk
+start.bat
+
+# Empaquetado y pruebas de escritorio
+dist/
+work/
+
+__pycache__/
+*.pyc
 
 .env
 .env.*

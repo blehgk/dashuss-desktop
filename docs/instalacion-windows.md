@@ -1,6 +1,6 @@
 # Instalar DashUSS en Windows
 
-Distribuir `DashUSS-1.1.1-Instalador-Windows.exe` a los equipos Windows de 64 bits. Incluye la aplicación, Electron y Python; el equipo de destino no necesita Node, npm ni una instalación de Python. La instalación no descarga componentes. WhatsApp requiere conexión a Internet y las impresoras deben ser accesibles en la red con SNMP habilitado.
+Distribuir `DashUSS-1.2.0-Instalador-Windows.exe`, descargado desde [Releases](https://github.com/blehgk/dashuss-desktop/releases/latest), a los equipos Windows de 64 bits. Incluye la aplicación, Electron y Python; el equipo de destino no necesita Node, npm ni una instalación de Python. La instalación no descarga componentes. WhatsApp requiere conexión a Internet y las impresoras deben ser accesibles en la red con SNMP habilitado.
 
 ## Instalación
 
@@ -9,7 +9,7 @@ Distribuir `DashUSS-1.1.1-Instalador-Windows.exe` a los equipos Windows de 64 bi
 3. Abrir DashUSS. Configurar las impresoras y funcionarios del equipo, marcar quienes están de turno y vincular WhatsApp mediante el QR.
 4. El archivo del instalador puede borrarse o conservarse como respaldo. La aplicación instalada no depende de él ni del repositorio.
 
-No se activa el inicio con Windows. Quien llega al turno abre la app; WhatsApp termina a las 22:00 como en las versiones anteriores.
+No se activa el inicio con Windows: quien llega al turno abre la app. WhatsApp termina a las 22:00 y, si la app queda abierta, vuelve solo a las 07:30 del siguiente día hábil sin funcionarios de turno marcados.
 
 ## Actualizar
 

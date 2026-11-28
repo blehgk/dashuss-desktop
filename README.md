@@ -34,7 +34,15 @@ El instalador incluye Electron y Python: el equipo de uso no necesita instalar h
 
 ### Operación por turnos
 
-La app se abre manualmente al comenzar el turno. A las **22:00 se detiene WhatsApp**, mientras el monitor puede continuar. Cerrar la aplicación detiene sus servicios. No se configura inicio automático con Windows.
+La app se abre manualmente al comenzar el turno. A las **22:00 se detiene WhatsApp**, mientras el monitor puede continuar. Con la aplicación abierta, el bot vuelve solo a las **07:30 del siguiente día hábil** y ese arranque deja el turno sin funcionarios: quienes abren marcan a los suyos. El reinicio automático distingue fines de semana, no feriados. Cerrar la aplicación detiene sus servicios; no se configura inicio automático con Windows.
+
+### Comandos de WhatsApp
+
+| Comando | Efecto |
+| --- | --- |
+| `r {número} {respuesta}` | Responde al remitente de ese número y avisa al resto del turno quién respondió, a quién y qué |
+| `!papel` | Devuelve el estado de papel y tóner de las impresoras |
+| `a close` | Cierra el bot |
 
 La ventana abre maximizada con controles de ventana; **F11** alterna pantalla completa y **Esc** permite salir de ella.
 
@@ -60,7 +68,7 @@ También puedes ejecutar `install.bat` para preparar el entorno de desarrollo. L
 | `npm run dist:portable` | Generar la distribución portable |
 | `npm run pack:win` | Generar la carpeta ejecutable para comprobar el empaquetado |
 
-GitHub Actions ejecuta las pruebas de Node.js y Python en cada cambio de `main` y en las propuestas de cambio.
+GitHub Actions ejecuta las pruebas de Node.js y Python en cada cambio de `main` y en las propuestas de cambio. Al subir un tag `v*`, el workflow **Instalador** compila el `.exe` en Windows y lo adjunta a la release.
 
 ## Organización
 
