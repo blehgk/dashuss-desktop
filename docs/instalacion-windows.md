@@ -15,6 +15,18 @@ No se activa el inicio con Windows: quien llega al turno abre la app. WhatsApp t
 
 Cerrar DashUSS y ejecutar el instalador de la nueva versión con el mismo usuario. Conserva la configuración, funcionarios e información de vinculación en `%APPDATA%\DashUSS`, independientemente de la carpeta de instalación. Antes de cambiar de PC o hacer un respaldo, cerrar la app y copiar ese directorio completo a un destino seguro. Contiene datos personales y credenciales de WhatsApp; no distribuirlo con el instalador.
 
+## Antivirus corporativo (Sophos Lockdown)
+
+En equipos administrados, Sophos Endpoint puede bloquear la descarga o el arranque con el evento **"Comportamiento malicioso 'Lockdown' evitado en Monitor de impresoras y alertas de WhatsApp"**. Es la mitigación *Application Lockdown* de Intercept X: corta aplicaciones que lanzan otro proceso capaz de ejecutar código, y DashUSS lanza el proceso de WhatsApp y el monitor de Python desde su propia carpeta. La firma de código no evita esa detección porque no evalúa reputación.
+
+La única salida en un equipo con políticas es que el área de TI agregue exclusiones en Sophos Central:
+
+- Proceso: `%LOCALAPPDATA%\Programs\DashUSS\DashUSS.exe` y sus procesos hijos.
+- Ruta: `%LOCALAPPDATA%\Programs\DashUSS\**` (instalación) y `%APPDATA%\DashUSS\**` (datos y sesión).
+- Archivo: el instalador `DashUSS-<versión>-Instalador-Windows.exe` durante la instalación.
+
+Sin esa exclusión, el equipo puede descargar el instalador pero Sophos cancelará el arranque de la app y de sus servicios.
+
 ## Desinstalar
 
 Desde Configuración de Windows → Aplicaciones → DashUSS → Desinstalar. Se retiran la aplicación y sus accesos directos. La configuración y sesión se conservan para una posible reinstalación; no se borran silenciosamente.
