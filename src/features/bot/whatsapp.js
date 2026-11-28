@@ -7,6 +7,7 @@ import { isAuthorized } from './permissions.js';
 import { createShiftGuard, within } from './shift.js';
 import { readJson, writeJson } from '../../core/json-store.js';
 import { createAlertServer } from './alert-server.js';
+import { avisoRespuesta } from './reply-notice.js';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import path from 'node:path';
@@ -115,6 +116,29 @@ async function obtenerNombreRemitente(idRemitente) {
     }
 }
 
+async function nombreOperario(numero) {
+    try {
+        const lista = await readJson(USERS_FILE);
+        const operario = Array.isArray(lista) && lista.find(u => String(u.numero) === String(numero));
+        if (operario?.nombre) return operario.nombre;
+    } catch (error) {
+        console.error(chalk.red('No se pudo leer el nombre del operario:', error.message));
+    }
+    return obtenerNombreRemitente(normalizarJid(numero));
+}
+
+async function avisarRespuestaEnviada({ respondedor, destinatario, id, mensaje, propio }) {
+    const aviso = avisoRespuesta({ respondedor, destinatario, id, mensaje });
+    for (const target of await obtenerDestinatariosActivos()) {
+        if (target === propio) continue;
+        try {
+            await client.sendMessage(target, aviso);
+        } catch (error) {
+            console.error(chalk.red(`No se pudo avisar la respuesta a ${target}:`), error.message);
+        }
+    }
+}
+
 // ─── Manejadores de mensajes ──────────────────────────────────────────────────
 
 async function handleIncomingMessage(message) {
@@ -205,6 +229,13 @@ async function manejarComandoRespuesta(message) {
         const [idRemitente, { nombre }] = remitente;
         await client.sendMessage(idRemitente, mensaje);
         console.log(chalk.green(`Respuesta a ${nombre} (${numeroRemitente}): ${mensaje}`));
+        await avisarRespuestaEnviada({
+            respondedor: await nombreOperario(message.senderNumber),
+            destinatario: nombre,
+            id: numeroRemitente,
+            mensaje,
+            propio: normalizarJid(message.senderNumber),
+        });
         await message.react('✅');
     } else {
         await client.sendMessage(message.from, `No hay remitente con ID ${numeroRemitente}.`);
