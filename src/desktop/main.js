@@ -7,6 +7,7 @@ import { createDashboardServer } from '../features/dashboard/server.js';
 import { DesktopRuntime } from './runtime.js';
 import { prepareData, findPython } from './data.js';
 import { nextStartDelay } from '../core/bot-schedule.js';
+import { readJson, writeJson } from '../core/json-store.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 app.setName('DashUSS');
@@ -131,14 +132,23 @@ async function launch() {
     });
     runtime.start('bot');
     runtime.start('monitor');
-    scheduleBotStart();
+    const usuarios = path.join(dataDir, 'core/storage/users.json');
+    // Quienes abren no son quienes cerraron: el turno arranca sin funcionarios.
+    scheduleBotStart(async () => {
+        try {
+            await writeJson(usuarios, (await readJson(usuarios)).map(u => ({ ...u, de_turno: false })));
+        } catch (error) {
+            runtime.log('bot', `No se pudo reiniciar el turno: ${error.message}`, 'error');
+        }
+        if (!runtime.children.has('bot')) runtime.start('bot');
+    });
 }
 
-// El turno corta a las 22:00: con la app abierta, el bot vuelve a las 07:30.
-function scheduleBotStart() {
+// El turno corta a las 22:00: con la app abierta, el bot vuelve a las 07:30 de un día hábil.
+function scheduleBotStart(arrancar) {
     setTimeout(() => {
-        if (!runtime.children.has('bot') && !quitting) runtime.start('bot');
-        scheduleBotStart();
+        if (!quitting) arrancar().catch(error => runtime.log('bot', error.message, 'error'));
+        scheduleBotStart(arrancar);
     }, nextStartDelay());
 }
 

@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.2.0
+
+- El panel de monitoreo ya no muestra el resumen de impresoras (Online/Offline/Atención) ni su botón.
+- Al responder con `r {número}`, el resto de los funcionarios de turno recibe un aviso con quién respondió, a qué remitente y qué respondió.
+- Con la app abierta, el bot que se detiene a las 22:00 vuelve solo a las 07:30 del siguiente día hábil (lunes a viernes).
+- Ese arranque deja el turno sin funcionarios, porque quienes abren no son quienes cerraron.
+
 ## 1.1.1
 
 - Plantillas sin contactos ni impresoras de la institución; ejemplos de teléfonos sintéticos y capturas con datos de demostración.

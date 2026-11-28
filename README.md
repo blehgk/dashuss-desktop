@@ -3,10 +3,10 @@
   <h1>DashUSS</h1>
   <p>Impresoras, funcionarios de turno y alertas de WhatsApp en una app para Windows.</p>
 
-  [![Pruebas](https://github.com/ZzZtunombreZzZ/DashUSS-Desktop/actions/workflows/tests.yml/badge.svg)](https://github.com/ZzZtunombreZzZ/DashUSS-Desktop/actions/workflows/tests.yml)
-  [![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.1-9bbba2)](https://github.com/ZzZtunombreZzZ/DashUSS-Desktop/releases/latest)
+  [![Pruebas](https://github.com/blehgk/dashuss-desktop/actions/workflows/tests.yml/badge.svg)](https://github.com/blehgk/dashuss-desktop/actions/workflows/tests.yml)
+  [![Versión](https://img.shields.io/badge/versi%C3%B3n-1.2.0-9bbba2)](https://github.com/blehgk/dashuss-desktop/releases/latest)
 
-  **[Descargar instalador](https://github.com/ZzZtunombreZzZ/DashUSS-Desktop/releases/latest)** · **[Guía de instalación](docs/instalacion-windows.md)** · **[Cambios](CHANGELOG.md)**
+  **[Descargar instalador](https://github.com/blehgk/dashuss-desktop/releases/latest)** · **[Guía de instalación](docs/instalacion-windows.md)** · **[Cambios](CHANGELOG.md)**
 </div>
 
 ## La aplicación
@@ -25,7 +25,7 @@ El panel reúne las lecturas de papel y tóner, la selección de funcionarios pr
 
 ## Instalar y usar
 
-1. Descarga el instalador de Windows x64 desde [Releases](https://github.com/ZzZtunombreZzZ/DashUSS-Desktop/releases/latest).
+1. Descarga el instalador de Windows x64 desde [Releases](https://github.com/blehgk/dashuss-desktop/releases/latest).
 2. Ejecuta el instalador y abre **DashUSS** desde el escritorio o el menú Inicio.
 3. Configura las impresoras y los funcionarios; vincula WhatsApp escaneando el QR.
 4. Selecciona en la barra lateral a quienes están de turno.
