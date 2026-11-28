@@ -4,7 +4,6 @@ function escapeHtml(value) {
 let dashboardUpdating = false;
 // ─── Estado del Panel y Pestañas ──────────────────────────────────────────────
 let viewMode = localStorage.getItem('viewMode') || 'grid'; // 'grid' | 'list'
-let showStats = localStorage.getItem('showStats') !== 'false'; // default true
 let isRefreshing = false;
 let activeTab = 'tab-monitoreo';
 
@@ -13,9 +12,6 @@ let configImpresoras = null; // Estructura de printers.json
 let configOperarios = null;  // Estructura de users.json
 
 // Elementos del DOM - Monitoreo
-const toggleStatsBtn = document.getElementById('toggle-stats-btn');
-const statsBtnText = document.getElementById('stats-btn-text');
-const statsPanel = document.getElementById('stats-panel');
 const toggleViewBtn = document.getElementById('toggle-view-btn');
 const viewBtnText = document.getElementById('view-btn-text');
 const viewIcon = document.getElementById('view-icon');
@@ -54,15 +50,6 @@ const listIconSVG = `<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="
 // ─── Inicialización y Navegación entre Pestañas ─────────────────────────────
 
 function initLayout() {
-    // Stats Panel
-    if (showStats) {
-        statsPanel.classList.remove('collapsed');
-        statsBtnText.textContent = "Ocultar Resumen";
-    } else {
-        statsPanel.classList.add('collapsed');
-        statsBtnText.textContent = "Ver Resumen";
-    }
-
     // View Mode
     updateViewToggleElements();
     
@@ -104,19 +91,6 @@ function updateViewToggleElements() {
 }
 
 // ─── Eventos del Dashboard de Monitoreo ─────────────────────────────────────
-
-toggleStatsBtn.addEventListener('click', () => {
-    showStats = !showStats;
-    localStorage.setItem('showStats', showStats);
-    
-    if (showStats) {
-        statsPanel.classList.remove('collapsed');
-        statsBtnText.textContent = "Ocultar Resumen";
-    } else {
-        statsPanel.classList.add('collapsed');
-        statsBtnText.textContent = "Ver Resumen";
-    }
-});
 
 toggleViewBtn.addEventListener('click', () => {
     viewMode = (viewMode === 'grid') ? 'list' : 'grid';
@@ -430,29 +404,9 @@ async function updateDashboard() {
             : 'Sin lectura reciente · esperando al monitor';
         if (activeTab !== 'tab-monitoreo') return;
 
-        let total = 0;
-        let online = 0;
-        let offline = 0;
-        let attention = 0;
-
         const printers = Object.entries(data.impresoras).sort((a, b) => {
             return a[1].nombre.localeCompare(b[1].nombre, 'es', { sensitivity: 'base' });
         });
-        
-        printers.forEach(([ip, info]) => {
-            total++;
-            const monitorPapel = info.monitorear_papel !== false;
-            const monitorToner = info.monitorear_toner !== false;
-            
-            const health = printerHealth(info);
-            if (health.offline) offline++;
-            else if (info.connected === true || hasPercentage(info.promedio) || hasPercentage(info.toner)) online++;
-            if (health.attention) attention++;
-        });
-
-        document.getElementById('stat-online').textContent = online;
-        document.getElementById('stat-offline').textContent = offline;
-        document.getElementById('stat-attention').textContent = attention;
 
         printersContainer.innerHTML = '';
 

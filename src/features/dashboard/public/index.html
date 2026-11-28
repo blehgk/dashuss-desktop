@@ -150,17 +150,6 @@
                 <!-- Barra de Controles/Acciones -->
                 <div class="control-bar">
                     <div class="control-actions">
-                        <!-- Botón Alternar KPIs -->
-                        <button id="toggle-stats-btn" class="btn" title="Mostrar/Ocultar estadísticas de resumen"
-                            aria-label="Alternar Panel de Estadísticas">
-                            <svg class="icon-stats" viewBox="0 0 24 24">
-                                <line x1="18" y1="20" x2="18" y2="10"></line>
-                                <line x1="12" y1="20" x2="12" y2="4"></line>
-                                <line x1="6" y1="20" x2="6" y2="14"></line>
-                            </svg>
-                            <span id="stats-btn-text">Ocultar Resumen</span>
-                        </button>
-
                         <!-- Botón Alternar Vista (Tarjetas/Lista) -->
                         <button id="toggle-view-btn" class="btn" title="Cambiar distribución de pantalla"
                             aria-label="Cambiar Vista">
@@ -179,24 +168,6 @@
                         </svg>
                         <span>Actualizar</span>
                     </button>
-                </div>
-
-                <!-- Panel de Estadísticas (KPIs) -->
-                <div id="stats-panel" class="stats-panel">
-                    <div class="stats-grid">
-                        <div class="stat-card online">
-                            <div class="stat-card-title">Online</div>
-                            <div class="stat-card-value" id="stat-online">-</div>
-                        </div>
-                        <div class="stat-card offline">
-                            <div class="stat-card-title">Offline</div>
-                            <div class="stat-card-value" id="stat-offline">-</div>
-                        </div>
-                        <div class="stat-card attention">
-                            <div class="stat-card-title">Atención</div>
-                            <div class="stat-card-value" id="stat-attention">-</div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Contenedor Principal de Impresoras -->
