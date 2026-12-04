@@ -27,7 +27,7 @@
     "node": ">=22.0.0"
   },
   "devDependencies": {
-    "electron": "^44.5.1",
+    "electron": "^44.9.1",
     "electron-builder": "^26.15.3"
   },
   "productName": "DashUSS",
